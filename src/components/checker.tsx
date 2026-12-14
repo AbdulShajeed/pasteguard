@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import { CleanCopyButton } from "@/components/clean-copy-button";
 import { HighlightedText } from "@/components/highlighted-text";
 import { analyze } from "@/lib/detect/analyze";
 import { KIND_LABELS, LEVEL_LABELS, SEVERITY_LABELS } from "@/lib/detect/labels";
@@ -59,6 +60,11 @@ export function Checker() {
             <div className="mt-2">
               <HighlightedText text={deferred} findings={analysis.findings} />
             </div>
+          </div>
+        )}
+        {analysis && analysis.findings.some((f) => f.kind === "invisible" || f.kind === "bidi") && (
+          <div className="mt-6">
+            <CleanCopyButton text={deferred} />
           </div>
         )}
         {tooLong && (
