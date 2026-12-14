@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { CleanCopyButton } from "@/components/clean-copy-button";
+import { FileLoader } from "@/components/file-loader";
 import { HighlightedText } from "@/components/highlighted-text";
 import { analyze } from "@/lib/detect/analyze";
 import { KIND_LABELS, LEVEL_LABELS, SEVERITY_LABELS } from "@/lib/detect/labels";
@@ -26,6 +27,7 @@ const SEVERITY_STYLES: Record<Severity, string> = {
 
 export function Checker() {
   const [text, setText] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
   const deferred = useDeferredValue(text);
   const tooLong = deferred.length > MAX_CHARS;
   const analysis = useMemo(
@@ -42,13 +44,25 @@ export function Checker() {
         <textarea
           id="text"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setFileName(null);
+          }}
           spellCheck={false}
           rows={16}
           placeholder="Paste text, a web page's source or a document here"
           className="mt-2 w-full rounded-xl border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
         />
+        <div className="mt-3">
+          <FileLoader
+            onLoad={(content, name) => {
+              setText(content);
+              setFileName(name);
+            }}
+          />
+        </div>
         <p className="mt-2 text-xs text-zinc-500">
+          {fileName ? `Loaded ${fileName}. ` : ""}
           {text.length.toLocaleString()} characters. Checked in your browser only; nothing is sent anywhere.
         </p>
         {analysis && analysis.findings.length > 0 && (
