@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 
 const TRICKS = [
@@ -46,6 +47,12 @@ export default function Home() {
             uploaded, and PasteGuard only reads and flags it. It never follows
             anything it finds.
           </p>
+          <Link
+            href="/check"
+            className="mt-8 inline-block rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-500"
+          >
+            Check some text
+          </Link>
         </section>
 
         <section aria-labelledby="tricks">
