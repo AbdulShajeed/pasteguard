@@ -74,20 +74,17 @@ export function charName(cp: number): string {
   return INVISIBLE_NAMES[cp] ?? BIDI_NAMES[cp] ?? hex(cp);
 }
 
-/** Replace hidden characters with visible markers such as ⟦ZWSP⟧, and line breaks with ↵. */
-export function visualizeText(text: string): string {
+/** Replace hidden characters with visible markers such as ⟦ZWSP⟧. Everything else, including line breaks, is kept. */
+export function revealHidden(text: string): string {
   let out = "";
   for (const ch of text) {
     const cp = ch.codePointAt(0)!;
-    if (isInvisibleChar(cp) || isBidiChar(cp) || isSupplementVariationSelector(cp)) {
-      out += `⟦${charName(cp)}⟧`;
-    } else if (ch === "\n") {
-      out += "↵";
-    } else if (ch === "\r") {
-      // dropped, so a Windows line break shows as one ↵
-    } else {
-      out += ch;
-    }
+    out += isInvisibleChar(cp) || isBidiChar(cp) ? `⟦${charName(cp)}⟧` : ch;
   }
   return out;
+}
+
+/** Like revealHidden, and also shows line breaks as ↵ so the result fits on one line. */
+export function visualizeText(text: string): string {
+  return revealHidden(text).replace(/\r/g, "").replace(/\n/g, "↵");
 }

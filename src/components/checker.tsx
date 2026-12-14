@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import { HighlightedText } from "@/components/highlighted-text";
 import { analyze } from "@/lib/detect/analyze";
 import { KIND_LABELS, LEVEL_LABELS, SEVERITY_LABELS } from "@/lib/detect/labels";
 import type { RiskLevel } from "@/lib/detect/score";
@@ -49,6 +50,17 @@ export function Checker() {
         <p className="mt-2 text-xs text-zinc-500">
           {text.length.toLocaleString()} characters. Checked in your browser only; nothing is sent anywhere.
         </p>
+        {analysis && analysis.findings.length > 0 && (
+          <div className="mt-6">
+            <h2 className="text-sm font-medium">Where they are</h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              Hidden characters are shown as labelled markers. The small numbers match the findings on the right.
+            </p>
+            <div className="mt-2">
+              <HighlightedText text={deferred} findings={analysis.findings} />
+            </div>
+          </div>
+        )}
         {tooLong && (
           <p role="alert" className="mt-2 text-sm text-amber-700 dark:text-amber-300">
             This text is longer than {MAX_CHARS.toLocaleString()} characters, so it is not checked. Paste a shorter part.
@@ -78,10 +90,11 @@ export function Checker() {
               )}
             </div>
 
-            <ol className="mt-4 flex flex-col gap-3">
+            <ol className="mt-4 flex list-none flex-col gap-3">
               {analysis.findings.map((f, i) => (
                 <li key={i} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="font-mono text-xs text-zinc-500">#{i + 1}</span>
                     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${SEVERITY_STYLES[f.severity]}`}>
                       {SEVERITY_LABELS[f.severity]}
                     </span>
