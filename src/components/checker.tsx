@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { CleanCopyButton } from "@/components/clean-copy-button";
+import { ReportButton } from "@/components/report-button";
 import { SamplePicker } from "@/components/sample-picker";
 import { useScanHistory } from "@/lib/history/browser";
 import { FileLoader } from "@/components/file-loader";
@@ -134,6 +135,9 @@ export function Checker() {
             >
               Save this result
             </button>
+            <span className="ml-2">
+              <ReportButton source={fileName ?? "Pasted text"} analysis={analysis} />
+            </span>
 
             <ol className="mt-4 flex list-none flex-col gap-3">
               {analysis.findings.map((f, i) => (

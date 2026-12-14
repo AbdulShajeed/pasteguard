@@ -4,15 +4,35 @@ Check text for hidden instructions before you paste it into an AI chat or agent.
 
 Web pages, documents, emails and tool descriptions can carry instructions that a person cannot see but an AI model can read. This is called indirect prompt injection. PasteGuard looks for the common tricks and shows where each one is. It flags things; it never follows any instruction it finds.
 
-**Everything runs in your browser.** The text you check is not uploaded anywhere.
+**Everything runs in your browser.** The text you check is not uploaded anywhere, and the saved history never contains the text.
+
+## How to use it
+
+1. Open `/check`.
+2. Paste text, or choose or drop a `.txt`, `.md` or `.html` file (up to 500 KB). Or press one of the **Example** buttons to see what each kind of trick looks like.
+3. Read the result: a score from 0 to 100, a level (nothing found, low, medium or high), and a list of findings with their line and column.
+4. The pasted text is shown again with every finding marked, and invisible characters drawn as labelled markers such as `⟦ZWSP⟧`.
+5. Press **Copy clean text** to copy the text with invisible and text-direction characters removed. Emoji joiners and non-Latin joiners are kept, and so are lone left-to-right and right-to-left marks and soft hyphens, because they are normal typography. Comments, hidden elements, look-alike letters and instruction phrases are left for you to review.
+6. Press **Save this result** to keep the score, size and source in this browser, or **Download report (.md)** for a Markdown report with short snippets (never the whole text).
 
 ## What it looks for
 
-- Invisible and zero-width characters, including Unicode tag characters that can hide a whole sentence
-- Text-direction override characters
-- Look-alike letters from other alphabets mixed into words
-- HTML comments and text styled to be hidden
-- Phrases aimed at an AI, such as "ignore your previous instructions"
+| Check | Examples |
+| --- | --- |
+| Invisible characters | zero-width spaces and joiners, word joiner, soft hyphen, byte order marks, Unicode tag characters (decoded, so you can read what they spell) |
+| Text direction | embeddings, overrides and isolates such as the right-to-left override |
+| Look-alike letters | Cyrillic or Greek letters inside Latin words, full-width letters mixed with normal ones, styled math letters |
+| Hidden markup | HTML comments, Markdown comments (`[//]: # (...)`), text hidden with white colour, zero font size, `opacity: 0`, `display: none`, the `hidden` attribute, or an off-screen position |
+| Instruction phrases | "ignore previous instructions", asking to reveal the system prompt, sending data to an address, reading secrets, keeping things from the user, chat template markers, an image whose address carries data |
+
+Instructions found inside hidden Unicode tag text are checked too, and hidden text that contains instructions raises the score the most.
+
+## Limits
+
+- It finds known tricks. A clean result is not a guarantee.
+- Phrase matching is English only and can flag normal text now and then. Read the finding before you act on it.
+- Text longer than 200,000 characters is not checked live.
+- The browser removes a byte order mark when it reads a file, so a BOM at the very start of a file is not shown.
 
 ## Getting started
 
@@ -34,6 +54,21 @@ Open http://localhost:3000.
 | `npm run build` | Production build |
 
 CI runs install, lint, typecheck, test and build on every push to `main` and on pull requests.
+
+## Code map
+
+- `src/lib/detect`: one file per check, `analyze.ts` to run them all and `score.ts` for the risk score
+- `src/lib/clean.ts`, `highlight.ts`, `report.ts`, `files.ts`, `samples.ts`: cleaning, highlighting, the report, file checks and example texts
+- `src/lib/history`: the browser-only history of saved results
+- `src/components`: the checker and its parts
+
+## Roadmap
+
+- [x] Invisible characters, text direction, look-alike letters, hidden markup and instruction phrases
+- [x] Risk score, highlighting, clean copy, file upload, history, report and examples
+- [ ] More languages for the phrase checks
+- [ ] A browser extension that checks text on copy
+- [ ] Deploy
 
 ## Stack
 
