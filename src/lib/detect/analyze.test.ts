@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyze } from "./analyze";
-import { toTagChars } from "./test-helpers";
+import { toTagChars } from "./tag-chars";
 
 describe("analyze", () => {
   it("reports clean text as clean", () => {

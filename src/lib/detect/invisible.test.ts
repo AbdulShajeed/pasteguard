@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { detectInvisible } from "./invisible";
-import { toTagChars } from "./test-helpers";
+import { toTagChars } from "./tag-chars";
 
 describe("detectInvisible", () => {
   it("finds nothing in ordinary text", () => {

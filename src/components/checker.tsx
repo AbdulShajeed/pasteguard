@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { CleanCopyButton } from "@/components/clean-copy-button";
+import { SamplePicker } from "@/components/sample-picker";
 import { useScanHistory } from "@/lib/history/browser";
 import { FileLoader } from "@/components/file-loader";
 import { HighlightedText } from "@/components/highlighted-text";
@@ -55,6 +56,12 @@ export function Checker() {
           placeholder="Paste text, a web page's source or a document here"
           className="mt-2 w-full rounded-xl border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
         />
+        <SamplePicker
+          onPick={(sample) => {
+            setText(sample.text);
+            setFileName(`Example: ${sample.label}`);
+          }}
+        />
         <div className="mt-3">
           <FileLoader
             onLoad={(content, name) => {
@@ -64,7 +71,7 @@ export function Checker() {
           />
         </div>
         <p className="mt-2 text-xs text-zinc-500">
-          {fileName ? `Loaded ${fileName}. ` : ""}
+          {fileName ? (fileName.startsWith("Example: ") ? `${fileName}. ` : `Loaded ${fileName}. `) : ""}
           {text.length.toLocaleString()} characters. Checked in your browser only; nothing is sent anywhere.
         </p>
         {analysis && analysis.findings.length > 0 && (
