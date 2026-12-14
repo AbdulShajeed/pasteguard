@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { CleanCopyButton } from "@/components/clean-copy-button";
+import { useScanHistory } from "@/lib/history/browser";
 import { FileLoader } from "@/components/file-loader";
 import { HighlightedText } from "@/components/highlighted-text";
 import { analyze } from "@/lib/detect/analyze";
@@ -28,6 +29,7 @@ const SEVERITY_STYLES: Record<Severity, string> = {
 export function Checker() {
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
+  const { add: saveResult } = useScanHistory();
   const deferred = useDeferredValue(text);
   const tooLong = deferred.length > MAX_CHARS;
   const analysis = useMemo(
@@ -109,6 +111,22 @@ export function Checker() {
                 <p className="mt-1 text-sm">{analysis.risk.reasons.join(". ")}.</p>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                saveResult({
+                  source: fileName ?? "Pasted text",
+                  length: analysis.length,
+                  score: analysis.risk.score,
+                  level: analysis.risk.level,
+                  findingCount: analysis.findings.length,
+                })
+              }
+              className="mt-3 rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+            >
+              Save this result
+            </button>
 
             <ol className="mt-4 flex list-none flex-col gap-3">
               {analysis.findings.map((f, i) => (

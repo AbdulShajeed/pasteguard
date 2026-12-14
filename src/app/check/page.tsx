@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Checker } from "@/components/checker";
+import { ScanHistory } from "@/components/scan-history";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function CheckPage() {
           It only reads and flags; it never follows anything it finds.
         </p>
         <Checker />
+        <ScanHistory />
       </main>
     </>
   );
