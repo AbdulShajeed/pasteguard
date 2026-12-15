@@ -8,6 +8,7 @@ export const KIND_LABELS: Record<FindingKind, string> = {
   "html-comment": "Hidden comment",
   "hidden-text": "Hidden text",
   "injection-phrase": "Instruction for an AI",
+  "encoded-text": "Encoded instruction",
 };
 
 export const SEVERITY_LABELS: Record<Severity, string> = {

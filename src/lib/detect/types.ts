@@ -4,7 +4,8 @@ export type FindingKind =
   | "homoglyph"
   | "html-comment"
   | "hidden-text"
-  | "injection-phrase";
+  | "injection-phrase"
+  | "encoded-text";
 
 export type Severity = "low" | "medium" | "high";
 

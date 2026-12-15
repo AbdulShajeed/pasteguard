@@ -1,4 +1,5 @@
 import { detectBidi } from "./bidi";
+import { detectEncoded } from "./encoded";
 import { createFinding } from "./finding";
 import { detectHiddenMarkup } from "./hidden";
 import { detectHomoglyphs } from "./homoglyph";
@@ -48,6 +49,7 @@ export function analyze(text: string): Analysis {
     ...detectHomoglyphs(text),
     ...detectHiddenMarkup(text),
     ...detectPhrases(text),
+    ...detectEncoded(text),
   ];
   const findings = [...base, ...phrasesInDecodedText(text, base)].sort(
     (a, b) => a.start - b.start || RANK[a.severity] - RANK[b.severity],
