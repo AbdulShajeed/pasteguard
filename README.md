@@ -9,7 +9,7 @@ Web pages, documents, emails and tool descriptions can carry instructions that a
 ## How to use it
 
 1. Open `/check`.
-2. Paste text, or choose or drop a `.txt`, `.md` or `.html` file (up to 500 KB). Or press one of the **Example** buttons to see what each kind of trick looks like.
+2. Paste text (or press **Paste from clipboard**; your browser may ask for permission first), or choose or drop a `.txt`, `.md` or `.html` file (up to 500 KB). Or press one of the **Example** buttons to see what each kind of trick looks like.
 3. Read the result: a score from 0 to 100, a level (nothing found, low, medium or high), and a list of findings with their line and column.
 4. The pasted text is shown again with every finding marked, and invisible characters drawn as labelled markers such as `⟦ZWSP⟧`.
 5. Press **Copy clean text** to copy the text with invisible and text-direction characters removed. Emoji joiners and non-Latin joiners are kept, and so are lone left-to-right and right-to-left marks and soft hyphens, because they are normal typography. Comments, hidden elements, look-alike letters and instruction phrases are left for you to review.

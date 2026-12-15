@@ -6,6 +6,7 @@ import { ReportButton } from "@/components/report-button";
 import { SamplePicker } from "@/components/sample-picker";
 import { useScanHistory } from "@/lib/history/browser";
 import { FileLoader } from "@/components/file-loader";
+import { PasteButton } from "@/components/paste-button";
 import { HighlightedText } from "@/components/highlighted-text";
 import { analyze } from "@/lib/detect/analyze";
 import { KIND_LABELS, LEVEL_LABELS, SEVERITY_LABELS } from "@/lib/detect/labels";
@@ -56,6 +57,12 @@ export function Checker() {
           rows={16}
           placeholder="Paste text, a web page's source or a document here"
           className="mt-2 w-full rounded-xl border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
+        />
+        <PasteButton
+          onPaste={(pasted) => {
+            setText(pasted);
+            setFileName(null);
+          }}
         />
         <SamplePicker
           onPick={(sample) => {
