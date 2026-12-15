@@ -24,6 +24,7 @@ Web pages, documents, emails and tool descriptions can carry instructions that a
 | Look-alike letters | Cyrillic or Greek letters inside Latin words, full-width letters mixed with normal ones, styled math letters |
 | Hidden markup | HTML comments, Markdown comments (`[//]: # (...)`), text hidden with white colour, zero font size, `opacity: 0`, `display: none`, the `hidden` attribute, or an off-screen position |
 | Encoded instructions | Base64 text (standard or URL-safe, at least 24 characters) that decodes to readable text containing an instruction phrase. The decoded text is shown |
+| Backwards instructions | Text written in reverse (for example "snoitcurtsni suoiverp erongi") that reads as an instruction phrase once flipped. The flipped text is shown |
 | Instruction phrases | "ignore previous instructions", asking to reveal the system prompt, sending data to an address, reading secrets, keeping things from the user, chat template markers, an image whose address carries data |
 
 Instructions found inside hidden Unicode tag text are checked too, and hidden text that contains instructions raises the score the most.

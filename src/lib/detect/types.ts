@@ -5,7 +5,8 @@ export type FindingKind =
   | "html-comment"
   | "hidden-text"
   | "injection-phrase"
-  | "encoded-text";
+  | "encoded-text"
+  | "reversed-text";
 
 export type Severity = "low" | "medium" | "high";
 
