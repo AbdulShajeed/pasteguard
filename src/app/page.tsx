@@ -28,7 +28,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pb-20">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 pb-20 outline-none">
         <section className="py-16 sm:py-24">
           <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
             Check before you paste

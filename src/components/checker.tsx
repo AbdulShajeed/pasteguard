@@ -1,12 +1,16 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { CleanCopyButton } from "@/components/clean-copy-button";
 import { ReportButton } from "@/components/report-button";
 import { SamplePicker } from "@/components/sample-picker";
 import { useScanHistory } from "@/lib/history/browser";
 import { FileLoader } from "@/components/file-loader";
 import { PasteButton } from "@/components/paste-button";
+import { ShortcutHelp } from "@/components/shortcut-help";
+import { describeResult } from "@/lib/announce";
+import { pastedMessage, readClipboardText } from "@/lib/clipboard";
+import { matchShortcut, SHORTCUTS, type ShortcutAction } from "@/lib/shortcuts";
 import { HighlightedText } from "@/components/highlighted-text";
 import { analyze } from "@/lib/detect/analyze";
 import { KIND_LABELS, LEVEL_LABELS, SEVERITY_LABELS } from "@/lib/detect/labels";
@@ -32,6 +36,11 @@ const SEVERITY_STYLES: Record<Severity, string> = {
 export function Checker() {
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
+  const [pasteMessage, setPasteMessage] = useState<string | null>(null);
+  const [pasteFailed, setPasteFailed] = useState(false);
+  const [note, setNote] = useState("");
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const resultsRef = useRef<HTMLHeadingElement>(null);
   const { add: saveResult } = useScanHistory();
   const deferred = useDeferredValue(text);
   const tooLong = deferred.length > MAX_CHARS;
@@ -39,6 +48,64 @@ export function Checker() {
     () => (deferred && !tooLong ? analyze(deferred) : null),
     [deferred, tooLong],
   );
+  const source = fileName ?? "Pasted text";
+
+  async function pasteFromClipboard() {
+    const result = await readClipboardText(typeof navigator === "undefined" ? undefined : navigator.clipboard);
+    if (result.ok) {
+      setText(result.text);
+      setFileName(null);
+      setPasteFailed(false);
+      setPasteMessage(pastedMessage(result.text.length));
+    } else {
+      setPasteFailed(true);
+      setPasteMessage(result.message);
+    }
+  }
+
+  function clearText() {
+    setText("");
+    setFileName(null);
+    setNote("Text cleared.");
+    textRef.current?.focus();
+  }
+
+  function saveCurrent() {
+    if (!analysis) {
+      setNote("There is no result to save yet.");
+      return;
+    }
+    saveResult({
+      source,
+      length: analysis.length,
+      score: analysis.risk.score,
+      level: analysis.risk.level,
+      findingCount: analysis.findings.length,
+    });
+    setNote("Result saved to the history on this page.");
+  }
+
+  // Keyboard shortcuts. The handlers are kept in a ref so the listener is added only once.
+  const handlers = useRef<Record<ShortcutAction, () => void>>(null);
+  useEffect(() => {
+    handlers.current = {
+      "focus-text": () => textRef.current?.focus(),
+      paste: () => void pasteFromClipboard(),
+      clear: clearText,
+      save: saveCurrent,
+      "go-to-results": () => resultsRef.current?.focus(),
+    };
+  });
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const action = matchShortcut(e);
+      if (!action) return;
+      e.preventDefault();
+      handlers.current?.[action]();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-2">
@@ -48,6 +115,9 @@ export function Checker() {
         </label>
         <textarea
           id="text"
+          ref={textRef}
+          aria-describedby="text-help"
+          aria-keyshortcuts="/"
           value={text}
           onChange={(e) => {
             setText(e.target.value);
@@ -58,12 +128,21 @@ export function Checker() {
           placeholder="Paste text, a web page's source or a document here"
           className="mt-2 w-full rounded-xl border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
         />
-        <PasteButton
-          onPaste={(pasted) => {
-            setText(pasted);
-            setFileName(null);
-          }}
-        />
+        <div className="flex flex-wrap items-start gap-x-3">
+          <PasteButton onClick={() => void pasteFromClipboard()} message={pasteMessage} failed={pasteFailed} />
+          {text.length > 0 && (
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={clearText}
+                aria-keyshortcuts={SHORTCUTS.find((s) => s.action === "clear")!.aria}
+                className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+              >
+                Clear text
+              </button>
+            </div>
+          )}
+        </div>
         <SamplePicker
           onPick={(sample) => {
             setText(sample.text);
@@ -78,7 +157,7 @@ export function Checker() {
             }}
           />
         </div>
-        <p className="mt-2 text-xs text-zinc-500">
+        <p id="text-help" className="mt-2 text-xs text-zinc-500">
           {fileName ? (fileName.startsWith("Example: ") ? `${fileName}. ` : `Loaded ${fileName}. `) : ""}
           {text.length.toLocaleString()} characters. Checked in your browser only; nothing is sent anywhere.
         </p>
@@ -98,6 +177,7 @@ export function Checker() {
             <CleanCopyButton text={deferred} />
           </div>
         )}
+        <ShortcutHelp />
         {tooLong && (
           <p role="alert" className="mt-2 text-sm text-amber-700 dark:text-amber-300">
             This text is longer than {MAX_CHARS.toLocaleString()} characters, so it is not checked. Paste a shorter part.
@@ -105,8 +185,14 @@ export function Checker() {
         )}
       </div>
 
-      <section aria-labelledby="results" aria-live="polite">
-        <h2 id="results" className="text-sm font-medium">
+      <section aria-labelledby="results">
+        <p role="status" className="sr-only">
+          {describeResult(analysis, tooLong)}
+        </p>
+        <p role="status" className="sr-only">
+          {note}
+        </p>
+        <h2 id="results" ref={resultsRef} tabIndex={-1} className="text-sm font-medium outline-offset-4">
           Results
         </h2>
         {!analysis ? (
@@ -129,24 +215,17 @@ export function Checker() {
 
             <button
               type="button"
-              onClick={() =>
-                saveResult({
-                  source: fileName ?? "Pasted text",
-                  length: analysis.length,
-                  score: analysis.risk.score,
-                  level: analysis.risk.level,
-                  findingCount: analysis.findings.length,
-                })
-              }
+              onClick={saveCurrent}
+              aria-keyshortcuts={SHORTCUTS.find((s) => s.action === "save")!.aria}
               className="mt-3 rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
             >
               Save this result
             </button>
             <span className="ml-2">
-              <ReportButton source={fileName ?? "Pasted text"} analysis={analysis} />
+              <ReportButton source={source} analysis={analysis} />
             </span>
 
-            <ol className="mt-4 flex list-none flex-col gap-3">
+            <ol aria-label="Findings" className="mt-4 flex list-none flex-col gap-3">
               {analysis.findings.map((f, i) => (
                 <li key={i} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
                   <div className="flex flex-wrap items-center gap-2 text-sm">

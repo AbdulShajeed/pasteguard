@@ -15,6 +15,18 @@ Web pages, documents, emails and tool descriptions can carry instructions that a
 5. Press **Copy clean text** to copy the text with invisible and text-direction characters removed. Emoji joiners and non-Latin joiners are kept, and so are lone left-to-right and right-to-left marks and soft hyphens, because they are normal typography. Comments, hidden elements, look-alike letters and instruction phrases are left for you to review.
 6. Press **Save this result** to keep the score, size and source in this browser, or **Download report (.md)** for a Markdown report with short snippets (never the whole text).
 
+## Keyboard and screen readers
+
+| Keys | What they do |
+| --- | --- |
+| `/` | Jump to the text box (not while typing in a field) |
+| `Alt` + `V` | Paste from the clipboard |
+| `Alt` + `C` | Clear the text |
+| `Alt` + `S` | Save this result |
+| `Alt` + `R` | Move to the results |
+
+Every control can be reached with Tab in reading order, there is a "Skip to main content" link, and the result (level, score and counts) is announced in a polite live region once per outcome, not on every keystroke. Normal Ctrl or ⌘ shortcuts are never taken.
+
 ## What it looks for
 
 | Check | Examples |
@@ -70,6 +82,7 @@ CI runs install, lint, typecheck, test and build on every push to `main` and on 
 - [x] Invisible characters, text direction, look-alike letters, hidden markup and instruction phrases
 - [x] Risk score, highlighting, clean copy, file upload, history, report and examples
 - [x] More languages for the phrase checks (Spanish, French, German, Hindi)
+- [x] Keyboard shortcuts and an accessibility pass
 - [ ] A browser extension that checks text on copy
 - [ ] Deploy
 

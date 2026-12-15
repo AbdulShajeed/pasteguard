@@ -12,7 +12,7 @@ export default function CheckPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pb-20">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 pb-20 outline-none">
         <h1 className="text-3xl font-semibold tracking-tight">Check text</h1>
         <p className="mt-2 max-w-2xl text-zinc-600 dark:text-zinc-400">
           Paste text you are about to give to an AI. PasteGuard lists anything hidden in it and where it is.

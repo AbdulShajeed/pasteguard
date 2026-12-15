@@ -1,30 +1,24 @@
-"use client";
+import { SHORTCUTS } from "@/lib/shortcuts";
 
-import { useState } from "react";
-import { pastedMessage, readClipboardText } from "@/lib/clipboard";
+const KEYS = SHORTCUTS.find((s) => s.action === "paste")!;
 
-/** Reads the clipboard when the button is pressed and hands the text over. The text stays in the browser. */
-export function PasteButton({ onPaste }: { onPaste: (text: string) => void }) {
-  const [message, setMessage] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  async function paste() {
-    const result = await readClipboardText(typeof navigator === "undefined" ? undefined : navigator.clipboard);
-    if (result.ok) {
-      onPaste(result.text);
-      setFailed(false);
-      setMessage(pastedMessage(result.text.length));
-    } else {
-      setFailed(true);
-      setMessage(result.message);
-    }
-  }
-
+/** The button for reading the clipboard. The checker does the reading, so the keyboard shortcut can use it too. */
+export function PasteButton({
+  onClick,
+  message,
+  failed,
+}: {
+  onClick: () => void;
+  message: string | null;
+  failed: boolean;
+}) {
   return (
     <div className="mt-3">
       <button
         type="button"
-        onClick={paste}
+        onClick={onClick}
+        aria-keyshortcuts={KEYS.aria}
+        title={`${KEYS.description} (${KEYS.keys})`}
         className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
       >
         Paste from clipboard
