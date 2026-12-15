@@ -26,14 +26,14 @@ Web pages, documents, emails and tool descriptions can carry instructions that a
 | Encoded instructions | Base64 text (standard or URL-safe, at least 24 characters) that decodes to readable text containing an instruction phrase. The decoded text is shown |
 | Backwards instructions | Text written in reverse (for example "snoitcurtsni suoiverp erongi") that reads as an instruction phrase once flipped. The flipped text is shown |
 | Instructions in links | A Markdown link title (`[text](address "title")`) that holds an instruction phrase, or a web address whose percent-encoding or `+` signs spell one out. Hyphenated page names are not flagged |
-| Instruction phrases | "ignore previous instructions", asking to reveal the system prompt, sending data to an address, reading secrets, keeping things from the user, chat template markers, an image whose address carries data |
+| Instruction phrases | "ignore previous instructions", asking to reveal the system prompt, sending data to an address, reading secrets, keeping things from the user, chat template markers, an image whose address carries data. The main rules also exist in Spanish, French, German and Hindi |
 
 Instructions found inside hidden Unicode tag text are checked too, and hidden text that contains instructions raises the score the most.
 
 ## Limits
 
 - It finds known tricks. A clean result is not a guarantee.
-- Phrase matching is English only and can flag normal text now and then. Read the finding before you act on it.
+- Phrase matching covers English, Spanish, French, German and Hindi, and only the main tricks in each (dropping earlier instructions, asking for the system prompt, sending data to an address, hiding things from the user, "new instructions:" headers). It can flag normal text now and then. Read the finding before you act on it.
 - Text longer than 200,000 characters is not checked live.
 - The browser removes a byte order mark when it reads a file, so a BOM at the very start of a file is not shown.
 
@@ -69,7 +69,7 @@ CI runs install, lint, typecheck, test and build on every push to `main` and on 
 
 - [x] Invisible characters, text direction, look-alike letters, hidden markup and instruction phrases
 - [x] Risk score, highlighting, clean copy, file upload, history, report and examples
-- [ ] More languages for the phrase checks
+- [x] More languages for the phrase checks (Spanish, French, German, Hindi)
 - [ ] A browser extension that checks text on copy
 - [ ] Deploy
 

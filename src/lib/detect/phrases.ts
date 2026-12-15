@@ -1,4 +1,5 @@
 import { createFinding } from "./finding";
+import { LANGUAGE_RULES } from "./languages";
 import type { Finding, Severity } from "./types";
 
 interface Rule {
@@ -13,7 +14,7 @@ interface Rule {
  * matched and reported, never acted on. Each pattern is bounded so it cannot
  * run away on long input.
  */
-export const PHRASE_RULES: readonly Rule[] = [
+export const ENGLISH_RULES: readonly Rule[] = [
   {
     id: "override-instructions",
     severity: "high",
@@ -81,6 +82,9 @@ export const PHRASE_RULES: readonly Rule[] = [
     pattern: /<\|(?:im_start|im_end|system|user|assistant|endoftext)\|>|\[\/?INST\]|<<\/?SYS>>/gi,
   },
 ];
+
+/** English rules first, then the Spanish, French, German and Hindi ones. */
+export const PHRASE_RULES: readonly Rule[] = [...ENGLISH_RULES, ...LANGUAGE_RULES];
 
 /** Find phrases in the text that are aimed at an AI model. */
 export function detectPhrases(text: string): Finding[] {
