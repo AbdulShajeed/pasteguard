@@ -6,7 +6,8 @@ export type FindingKind =
   | "hidden-text"
   | "injection-phrase"
   | "encoded-text"
-  | "reversed-text";
+  | "reversed-text"
+  | "link-text";
 
 export type Severity = "low" | "medium" | "high";
 

@@ -25,6 +25,7 @@ Web pages, documents, emails and tool descriptions can carry instructions that a
 | Hidden markup | HTML comments, Markdown comments (`[//]: # (...)`), text hidden with white colour, zero font size, `opacity: 0`, `display: none`, the `hidden` attribute, or an off-screen position |
 | Encoded instructions | Base64 text (standard or URL-safe, at least 24 characters) that decodes to readable text containing an instruction phrase. The decoded text is shown |
 | Backwards instructions | Text written in reverse (for example "snoitcurtsni suoiverp erongi") that reads as an instruction phrase once flipped. The flipped text is shown |
+| Instructions in links | A Markdown link title (`[text](address "title")`) that holds an instruction phrase, or a web address whose percent-encoding or `+` signs spell one out. Hyphenated page names are not flagged |
 | Instruction phrases | "ignore previous instructions", asking to reveal the system prompt, sending data to an address, reading secrets, keeping things from the user, chat template markers, an image whose address carries data |
 
 Instructions found inside hidden Unicode tag text are checked too, and hidden text that contains instructions raises the score the most.

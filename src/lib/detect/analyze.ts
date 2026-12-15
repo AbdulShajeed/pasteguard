@@ -4,6 +4,7 @@ import { createFinding } from "./finding";
 import { detectHiddenMarkup } from "./hidden";
 import { detectHomoglyphs } from "./homoglyph";
 import { detectInvisible } from "./invisible";
+import { detectLinkInstructions } from "./links";
 import { detectPhrases } from "./phrases";
 import { detectReversed } from "./reversed";
 import { assessRisk, type Risk } from "./score";
@@ -52,6 +53,7 @@ export function analyze(text: string): Analysis {
     ...detectPhrases(text),
     ...detectEncoded(text),
     ...detectReversed(text),
+    ...detectLinkInstructions(text),
   ];
   const findings = [...base, ...phrasesInDecodedText(text, base)].sort(
     (a, b) => a.start - b.start || RANK[a.severity] - RANK[b.severity],
