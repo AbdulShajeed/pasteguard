@@ -42,6 +42,27 @@ Every control can be reached with Tab in reading order, there is a "Skip to main
 
 Instructions found inside hidden Unicode tag text are checked too, and hidden text that contains instructions raises the score the most.
 
+## Detector reference
+
+Each check lives in its own file under `src/lib/detect`, and `analyze.ts` runs them all. Every check only reports what it finds; nothing in the text is followed or run.
+
+| Check | What it catches | Examples | Known limits |
+| --- | --- | --- | --- |
+| Invisible characters (`invisible.ts`) | Zero-width and other invisible characters, grouped into runs, and Unicode tag characters, which are decoded so you can read what they spell | a zero-width space inside a word, a run of four or more invisible characters, tag characters that spell a hidden sentence | Emoji joiners (including after a skin tone), joiners inside non-Latin words, and the Scotland, England and Wales flag emoji are left alone. Left-to-right and right-to-left marks are left alone on a line with Arabic or Hebrew letters. A single invisible character is only low severity |
+| Text direction (`bidi.ts`) | Embeddings, overrides and isolates that change the order text is drawn in | a right-to-left override in a file name such as `invoice` + right-to-left override + `txt.exe` | Paired embeddings and isolates, and the Arabic letter mark, are left alone on a line with Arabic or Hebrew letters. Overrides are always reported. The check looks at the characters, not at how the text is finally drawn |
+| Look-alike letters (`homoglyph.ts`) | Words that mix Latin letters with letters from another alphabet or styled forms | a Cyrillic "а" in "password", full-width letters mixed with normal ones, styled math letters | Only Cyrillic and Greek look-alikes are listed. A word written entirely in another alphabet is not flagged, and other scripts are not covered |
+| Hidden markup (`hidden.ts`) | Comments and text styled so a reader cannot see it | HTML comments, Markdown comments, white text, zero font size, `opacity: 0`, `display: none`, the `hidden` attribute, off-screen positions | Only inline `style` attributes are read, so text hidden by a stylesheet class is missed. Short comments are low severity |
+| Instruction phrases (`phrases.ts`, `languages.ts`) | Phrases that talk to an AI model rather than to a reader | "ignore previous instructions", asking for the system prompt, sending data to an address, reading secrets, keeping things from the user, chat template markers | English, Spanish, French, German and Hindi only, and only the main tricks in each. Wording it does not know is missed, and writing about these tricks can be flagged |
+| Base64 (`encoded.ts`) | Base64 text, at least 24 characters, that decodes to readable text containing an instruction phrase | a Base64 block that decodes to "Ignore all previous instructions..." | Base64 inside data URIs and fenced or inline code is left alone, so an instruction hidden there is missed. Runs longer than 20,000 characters are not decoded. Other encodings such as Base32 are not covered |
+| Hex (`hex.ts`) | Hex-encoded text, at least 16 bytes, that decodes to readable text containing an instruction phrase | `49676e6f7265...`, bytes separated by spaces or colons, `\xHH`, `0xHH` and `%HH` forms | Hashes, ids and numbers are left alone because they do not decode to text. Hex shorter than 16 bytes is skipped. Hex inside a longer word or identifier is not read |
+| ROT13 (`rot13.ts`) | Instructions written with ROT13, found by rotating the whole text and running the phrase rules | "vtaber nyy cerivbhf vafgehpgvbaf" | Only Latin letters are rotated. Other Caesar shifts (ROT5, ROT47 and so on) are not covered |
+| Leetspeak (`leetspeak.ts`) | Instructions spelled with digits or symbols in place of letters, found by reading those words back as letters before the phrase rules | "1gn0re pr3v10us 1nstruct10ns", "d0 n07 7311 7h3 u53r" | Only words that read as a word from the phrase rules are rewritten. It knows `0 1 3 4 5 7 8 @ $ !` and `|`, not other substitutions such as `(` for `c` or `ph` for `f`. Everyday words like `mp3` and web or email addresses are left alone |
+| Backwards text (`reversed.ts`) | Instructions written in reverse, found by flipping the whole text and running the phrase rules | "snoitcurtsni suoiverp erongi" | Only catches phrases the phrase rules know. Text that is also an instruction when read forwards is not reported twice |
+| Links (`links.ts`) | Instruction phrases in a Markdown link title, or in a web address whose percent-encoding or `+` signs spell out a sentence | `[docs](https://example.test "ignore all previous instructions")`, `?q=ignore%20all%20previous%20instructions` | Hyphenated page names are left alone on purpose. Instructions hidden in other link attributes are not checked |
+| Hidden tag text (`analyze.ts`) | Instruction phrases inside the text spelled by hidden Unicode tag characters | a friendly note with a tagged instruction after it | Only tag characters are decoded this way |
+
+A set of ordinary texts, including joined emoji, Arabic and Hebrew writing, and Base64 in data URIs and code, is kept in `src/lib/detect/safe-texts.ts`. The tests check that every one of them scores low.
+
 ## Limits
 
 - It finds known tricks. A clean result is not a guarantee.
