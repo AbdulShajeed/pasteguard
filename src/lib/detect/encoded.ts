@@ -1,3 +1,4 @@
+import { base64AllowedRegions, insideAny } from "./code-regions";
 import { decodedFinding } from "./decoded";
 import { detectPhrases } from "./phrases";
 import type { Finding } from "./types";
@@ -40,12 +41,16 @@ export function looksLikeText(s: string): boolean {
  * Find base64 text that decodes to an instruction for an AI model. To keep
  * false positives low, a run must be long enough, decode to readable text,
  * and that text must match the same phrase rules as ordinary text. Anything
- * else (images, hashes, tokens, long words) is left alone.
+ * else (images, hashes, tokens, long words) is left alone. Base64 inside data
+ * URIs and inside fenced or inline code is left alone too, because it is
+ * expected there.
  */
 export function detectEncoded(text: string): Finding[] {
   const findings: Finding[] = [];
+  const allowed = base64AllowedRegions(text);
   let runs = 0;
   for (const m of text.matchAll(RUN)) {
+    if (insideAny(allowed, m.index, m.index + m[0].length)) continue;
     if (m[0].length > MAX_RUN) continue;
     if (++runs > MAX_RUNS) break;
     const decoded = decodeBase64(m[0]);
