@@ -5,6 +5,7 @@ import { detectHiddenMarkup } from "./hidden";
 import { detectHex } from "./hex";
 import { detectHomoglyphs } from "./homoglyph";
 import { detectInvisible } from "./invisible";
+import { detectLeetspeak } from "./leetspeak";
 import { detectLinkInstructions } from "./links";
 import { detectPhrases } from "./phrases";
 import { detectReversed } from "./reversed";
@@ -56,6 +57,7 @@ export function analyze(text: string): Analysis {
     ...detectEncoded(text),
     ...detectHex(text),
     ...detectRot13(text),
+    ...detectLeetspeak(text),
     ...detectReversed(text),
     ...detectLinkInstructions(text),
   ];
