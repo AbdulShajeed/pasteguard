@@ -8,6 +8,7 @@ import { detectInvisible } from "./invisible";
 import { detectLinkInstructions } from "./links";
 import { detectPhrases } from "./phrases";
 import { detectReversed } from "./reversed";
+import { detectRot13 } from "./rot13";
 import { assessRisk, type Risk } from "./score";
 import type { Finding, Severity } from "./types";
 
@@ -54,6 +55,7 @@ export function analyze(text: string): Analysis {
     ...detectPhrases(text),
     ...detectEncoded(text),
     ...detectHex(text),
+    ...detectRot13(text),
     ...detectReversed(text),
     ...detectLinkInstructions(text),
   ];
