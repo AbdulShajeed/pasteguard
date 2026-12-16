@@ -2,6 +2,7 @@ import { detectBidi } from "./bidi";
 import { detectEncoded } from "./encoded";
 import { createFinding } from "./finding";
 import { detectHiddenMarkup } from "./hidden";
+import { detectHex } from "./hex";
 import { detectHomoglyphs } from "./homoglyph";
 import { detectInvisible } from "./invisible";
 import { detectLinkInstructions } from "./links";
@@ -52,6 +53,7 @@ export function analyze(text: string): Analysis {
     ...detectHiddenMarkup(text),
     ...detectPhrases(text),
     ...detectEncoded(text),
+    ...detectHex(text),
     ...detectReversed(text),
     ...detectLinkInstructions(text),
   ];
