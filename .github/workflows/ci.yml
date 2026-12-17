@@ -22,3 +22,12 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Build the browser extension
+        run: npm run ext:build
+      - name: Upload the extension zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: pasteguard-extension
+          path: extension/dist
+          if-no-files-found: error
+          retention-days: 30
