@@ -5,6 +5,13 @@
   "description": "Warns you when text you copy has hidden instructions for AI models. Everything is checked on your device.",
   "minimum_chrome_version": "120",
   "permissions": [],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
     "default_title": "PasteGuard"
   }
