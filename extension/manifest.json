@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "PasteGuard",
+  "version": "0.1.0",
+  "description": "Warns you when text you copy has hidden instructions for AI models. Everything is checked on your device.",
+  "minimum_chrome_version": "120",
+  "permissions": [],
+  "action": {
+    "default_title": "PasteGuard"
+  }
+}
