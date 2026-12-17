@@ -27,6 +27,37 @@ Web pages, documents, emails and tool descriptions can carry instructions that a
 
 Every control can be reached with Tab in reading order, there is a "Skip to main content" link, and the result (level, score and counts) is announced in a polite live region once per outcome, not on every keystroke. Normal Ctrl or ⌘ shortcuts are never taken.
 
+## Browser extension
+
+The `extension/` folder has a Chrome and Edge extension that runs the same checks whenever you copy text on a web page. It is not in the Chrome Web Store or Edge Add-ons; you load it yourself.
+
+**Install it (Chrome or Edge)**
+
+1. Get the extension folder, either way:
+   - Download the `pasteguard-extension` artifact from the latest green [CI run](https://github.com/AbdulShajeed/pasteguard/actions/workflows/ci.yml) and unzip it, or
+   - Build it: `npm install`, then `npm run ext:build`. The result is in `extension/dist`.
+2. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
+3. Turn on **Developer mode**.
+4. Press **Load unpacked** and pick the unzipped folder or `extension/dist` (the folder that has `manifest.json` in it).
+5. Pin PasteGuard to the toolbar if you like. Reload tabs that were already open, since the extension only starts on pages loaded after install.
+
+**What it does**
+
+- When you copy text, it checks the copy. That includes text a page swaps in through its own copy handler, which is one way sites slip hidden text into a copy.
+- If the risk is at or above your warning level (medium by default), a warning appears in the corner of the page with the level and the top findings. It hides itself after a few seconds (not while the pointer is over it), and × closes it.
+- The toolbar popup shows the last check on the current tab and every finding with its line and column. **Copy clean text** puts the last copy back on the clipboard with invisible and text-direction characters taken out, using the same rules as the site. Hidden comments, look-alike letters and visible instructions are left in for you to review.
+- **Options** lets you turn checking on or off, pick the warning level (low, medium or high), and list sites to skip. A site also covers its subdomains.
+- Copies over 200,000 characters are checked up to that length, and the warning says so.
+- It can't run on browser pages (`chrome://`, `edge://`) or the extension stores, which don't allow extensions. Copies inside embedded frames are not checked.
+
+**Privacy**
+
+- The only permission it asks for is `storage`, and that holds your settings and nothing else.
+- It has no host or network permissions and makes no network requests. All code is bundled into the extension; nothing is loaded from the web and nothing is evaluated at run time.
+- The copied text and its result stay in the memory of the tab you copied in. They are never written to storage or sent anywhere, and they are dropped when you leave the page.
+- Chrome and Edge show a "read and change data on all websites" note at install. That comes from the content script that listens for copies on every page; the script only reads what you copy.
+- `extension/privacy.test.ts` checks all of this on every CI run: the manifest permissions, no remote or eval'd code in the source or the built bundles, and no copied text in storage.
+
 ## What it looks for
 
 | Check | Examples |
@@ -88,8 +119,9 @@ Open http://localhost:3000.
 | `npm run typecheck` | Generate Next route types, then run `tsc` |
 | `npm test` | Run the Vitest unit tests |
 | `npm run build` | Production build |
+| `npm run ext:build` | Build the browser extension into `extension/dist` |
 
-CI runs install, lint, typecheck, test and build on every push to `main` and on pull requests.
+CI runs install, lint, typecheck, test (site and extension), build and the extension build on every push to `main` and on pull requests, and uploads the extension as the `pasteguard-extension` artifact.
 
 ## Code map
 
@@ -98,6 +130,7 @@ CI runs install, lint, typecheck, test and build on every push to `main` and on 
 - `src/lib/clean.ts`, `highlight.ts`, `report.ts`, `files.ts`, `samples.ts`: cleaning, highlighting, the report, file checks and example texts
 - `src/lib/history`: the browser-only history of saved results
 - `src/components`: the checker and its parts
+- `extension/`: the browser extension: `manifest.json`, `build.mjs`, pages in `static/`, and in `src/` the copy check (`copy-check.ts`), the warning (`toast.ts`), the popup, the options page and settings storage
 
 ## Roadmap
 
@@ -105,7 +138,7 @@ CI runs install, lint, typecheck, test and build on every push to `main` and on 
 - [x] Risk score, highlighting, clean copy, file upload, history, report and examples
 - [x] More languages for the phrase checks (Spanish, French, German, Hindi)
 - [x] Keyboard shortcuts and an accessibility pass
-- [ ] A browser extension that checks text on copy
+- [x] A browser extension that checks text on copy (load unpacked; not in any store)
 - [ ] Deploy
 
 ## Stack
