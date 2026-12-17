@@ -24,6 +24,23 @@ const TRICKS = [
   },
 ];
 
+const EXTENSION_POINTS = [
+  {
+    title: "Checks every copy",
+    body: "Copy text on any page and the same checks run right away, including on text a site swaps into the copy behind your back.",
+  },
+  {
+    title: "Warns only when it matters",
+    body: "A small warning shows the risk level and what was found. You pick the level where warnings start, and the sites to skip.",
+  },
+  {
+    title: "Copy clean text",
+    body: "The toolbar button lists every finding and can put the copy back on your clipboard with the invisible characters taken out.",
+  },
+];
+
+const EXTENSION_DOCS = "https://github.com/AbdulShajeed/pasteguard#browser-extension";
+
 export default function Home() {
   return (
     <>
@@ -72,6 +89,43 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section aria-labelledby="extension" className="mt-20">
+          <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+            Browser extension
+          </p>
+          <h2 id="extension" className="mt-2 text-2xl font-semibold tracking-tight">
+            Catch it the moment you copy
+          </h2>
+          <p className="mt-4 max-w-2xl text-zinc-600 dark:text-zinc-400">
+            The PasteGuard extension for Chrome and Edge checks text as you copy
+            it, so you find out before it reaches an AI chat or agent.
+          </p>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+            {EXTENSION_POINTS.map((p) => (
+              <li
+                key={p.title}
+                className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800"
+              >
+                <h3 className="font-semibold">{p.title}</h3>
+                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                  {p.body}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 max-w-2xl rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm text-zinc-700 dark:text-zinc-300">
+            It asks only for storage, for your settings. It has no network
+            access, and what you copy stays in the tab you copied it in. It is
+            never saved or sent anywhere.
+          </p>
+          <a
+            href={EXTENSION_DOCS}
+            className="mt-8 inline-block rounded-full border border-emerald-600 px-6 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-600 hover:text-white dark:text-emerald-400"
+          >
+            How to install it (load unpacked)
+          </a>
         </section>
       </main>
     </>
