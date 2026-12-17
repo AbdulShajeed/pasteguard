@@ -13,6 +13,7 @@
     }
   ],
   "action": {
-    "default_title": "PasteGuard"
+    "default_title": "PasteGuard",
+    "default_popup": "popup.html"
   }
 }
