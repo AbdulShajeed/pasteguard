@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PasteGuard options</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>PasteGuard options</h1>
+      <form id="form">
+        <label class="row">
+          <input id="enabled" type="checkbox" />
+          Check text when I copy it
+        </label>
+
+        <label for="warnFrom">Show a warning from</label>
+        <select id="warnFrom">
+          <option value="low">Low risk and up (most warnings)</option>
+          <option value="medium">Medium risk and up (recommended)</option>
+          <option value="high">High risk only (fewest warnings)</option>
+        </select>
+
+        <label for="skipSites">Don't check copies on these sites</label>
+        <textarea id="skipSites" rows="6" spellcheck="false" placeholder="example.com&#10;docs.internal.dev"></textarea>
+        <p class="hint">One site per line. A site also covers its subdomains.</p>
+
+        <div class="actions">
+          <button class="primary" type="submit">Save</button>
+        </div>
+        <p id="status" role="status"></p>
+      </form>
+      <p class="hint">Settings are kept in your browser's extension storage. Copied text is never stored.</p>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

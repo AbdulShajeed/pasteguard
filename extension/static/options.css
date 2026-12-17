@@ -1,0 +1,29 @@
+body {
+  width: auto;
+  max-width: 520px;
+}
+form {
+  display: grid;
+  gap: 6px;
+}
+label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+label.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.hint {
+  font-size: 12px;
+}

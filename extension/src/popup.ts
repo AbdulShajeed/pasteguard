@@ -65,4 +65,5 @@ async function copyClean() {
 }
 
 $("clean").addEventListener("click", () => void copyClean());
+$("options").addEventListener("click", () => void chrome.runtime.openOptionsPage());
 void load();
