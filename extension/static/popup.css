@@ -71,6 +71,14 @@ li span {
   color: var(--muted);
   font-size: 12px;
 }
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#status {
+  margin: 8px 0 0;
+}
 button {
   font: inherit;
   padding: 6px 10px;
