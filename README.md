@@ -93,6 +93,7 @@ CI runs install, lint, typecheck, test and build on every push to `main` and on 
 
 ## Code map
 
+- `src/lib/core.ts`: every check, the cleaner and a short summary in one standalone module with no Next.js, React, DOM or network code, for other hosts such as the extension
 - `src/lib/detect`: one file per check, `analyze.ts` to run them all and `score.ts` for the risk score
 - `src/lib/clean.ts`, `highlight.ts`, `report.ts`, `files.ts`, `samples.ts`: cleaning, highlighting, the report, file checks and example texts
 - `src/lib/history`: the browser-only history of saved results
