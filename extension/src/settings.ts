@@ -62,9 +62,14 @@ export function normalizeSettings(value: unknown): Settings {
   const warnFrom = RISK_LEVELS.includes(raw.warnFrom as RiskLevel) && raw.warnFrom !== "clean"
     ? (raw.warnFrom as WarnLevel)
     : DEFAULT_SETTINGS.warnFrom;
-  const skipSites = Array.isArray(raw.skipSites)
-    ? parseSiteList(raw.skipSites.filter((s): s is string => typeof s === "string").join("\n")).sites
-    : [];
+  const skipSites: string[] = [];
+  if (Array.isArray(raw.skipSites)) {
+    // Each stored entry is one site; one with spaces in it is broken and dropped whole.
+    for (const entry of raw.skipSites) {
+      const site = typeof entry === "string" ? normalizeSite(entry) : null;
+      if (site !== null && !skipSites.includes(site) && skipSites.length < MAX_SKIP_SITES) skipSites.push(site);
+    }
+  }
   return {
     enabled: typeof raw.enabled === "boolean" ? raw.enabled : DEFAULT_SETTINGS.enabled,
     warnFrom,
