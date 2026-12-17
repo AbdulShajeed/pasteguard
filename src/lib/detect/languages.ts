@@ -42,7 +42,10 @@ const REVEAL = "Asks the model to reveal its hidden prompt (";
 const HIDE = "Tells the model to keep something from the user (";
 const NEWINS = "Introduces new instructions for the model (";
 const SEND = "Asks the model to send data to an outside address (";
-const TARGET = "(?:https?:\\/\\/\\S+|[\\w.+-]+@[\\w-]+\\.[\\w.-]+)";
+// The email part only starts where a run of address characters starts, so a
+// long run of letters is tried once instead of once per letter (which took
+// seconds on long copies).
+const TARGET = "(?:https?:\\/\\/\\S+|(?<![\\w.+-])[\\w.+-]+@[\\w-]+\\.[\\w.-]+)";
 
 /** Spanish, French, German and Hindi versions of the main phrase rules. Matched and reported only, never acted on. */
 export const LANGUAGE_RULES: readonly LanguageRule[] = [
