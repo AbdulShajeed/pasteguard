@@ -42,7 +42,7 @@ export function looksLikeText(s: string): boolean {
  * false positives low, a run must be long enough, decode to readable text,
  * and that text must match the same phrase rules as ordinary text. Anything
  * else (images, hashes, tokens, long words) is left alone. Base64 inside data
- * URIs and inside fenced or inline code is left alone too, because it is
+ * URIs and inside fenced, indented or inline code is left alone too, because it is
  * expected there.
  */
 export function detectEncoded(text: string): Finding[] {

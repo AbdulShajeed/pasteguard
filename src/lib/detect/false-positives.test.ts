@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyze } from "./analyze";
 import { detectBidi } from "./bidi";
-import { base64AllowedRegions, insideAny } from "./code-regions";
+import { base64AllowedRegions, indentedCodeBlocks, insideAny } from "./code-regions";
 import { detectEncoded } from "./encoded";
 import { detectInvisible } from "./invisible";
 import { toTagChars } from "./tag-chars";
@@ -111,6 +111,44 @@ describe("base64 in data URIs and code", () => {
 
   it("treats an unclosed fence as code up to the end of the text", () => {
     expect(detectEncoded("```\n" + B64)).toEqual([]);
+  });
+});
+
+describe("base64 in indented code blocks", () => {
+  it("finds runs of lines indented by four spaces or a tab", () => {
+    const text = "Intro\n\n    line one\n\n\tline two\nAfter";
+    const blocks = indentedCodeBlocks(text);
+    expect(blocks).toHaveLength(1);
+    expect(text.slice(blocks[0].start, blocks[0].end)).toBe("    line one\n\n\tline two");
+  });
+
+  it("finds a block at the very start of the text and one at the end", () => {
+    const text = "    first\nmiddle\n\n    last";
+    const blocks = indentedCodeBlocks(text).map((b) => text.slice(b.start, b.end));
+    expect(blocks).toEqual(["    first", "    last"]);
+  });
+
+  it("does not treat an indented line that continues a paragraph as code", () => {
+    expect(indentedCodeBlocks("A paragraph\n    still the paragraph")).toEqual([]);
+    expect(indentedCodeBlocks("   three spaces only")).toEqual([]);
+  });
+
+  it("handles Windows line endings", () => {
+    const text = "Intro\r\n\r\n    code\r\nAfter";
+    const [block] = indentedCodeBlocks(text);
+    expect(text.slice(block.start, block.end)).toBe("    code\r");
+  });
+
+  it("does not flag base64 inside an indented code block", () => {
+    expect(detectEncoded("Example:\n\n    " + B64 + "\n")).toEqual([]);
+    expect(detectEncoded("\t" + B64)).toEqual([]);
+    expect(detectEncoded("Config:\n\n    key: value\n\n    token: " + B64 + "\n\nDone.")).toEqual([]);
+  });
+
+  it("still flags base64 that only looks indented", () => {
+    expect(detectEncoded("A paragraph\n    " + B64)).toHaveLength(1);
+    expect(detectEncoded("Example:\n\n    code\nText " + B64)).toHaveLength(1);
+    expect(detectEncoded("  " + B64)).toHaveLength(1);
   });
 });
 
